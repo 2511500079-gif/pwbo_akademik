@@ -1,29 +1,28 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MahasiswaController;
 
-Route::get('/', function () {
-    return redirect()->route('mahasiswa.index');
+// Login tanpa register: hanya untuk tamu yang belum login (middleware guest)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 });
 
-Route::get('/mahasiswa', [MahasiswaController::class,
-    'index'])->name('mahasiswa.index');
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
-Route::get('/mahasiswa/create', [MahasiswaController::class,
-    'create'])->name('mahasiswa.create');
+// Semua route di bawah wajib login dulu (middleware auth)
+Route::middleware('auth')->group(function () {
+    Route::redirect('/', '/mahasiswa');
 
-Route::post('/mahasiswa', [MahasiswaController::class,
-    'store'])->name('mahasiswa.store');
-
-Route::get('/mahasiswa/{mahasiswa}/edit', [MahasiswaController::class,
-    'edit'])->name('mahasiswa.edit');
-
-Route::put('/mahasiswa/{mahasiswa}', [MahasiswaController::class,
-    'update'])->name('mahasiswa.update');
-
-Route::delete('/mahasiswa/{mahasiswa}', [MahasiswaController::class,
-    'destroy'])->name('mahasiswa.destroy');
-
-Route::get('/mahasiswa/{mahasiswa}', [MahasiswaController::class,
-    'show'])->name('mahasiswa.show');
+    Route::get('/mahasiswa', [MahasiswaController::class, 'index'])->name('mahasiswa.index');
+    Route::get('/mahasiswa/create', [MahasiswaController::class, 'create'])->name('mahasiswa.create');
+    Route::post('/mahasiswa', [MahasiswaController::class, 'store'])->name('mahasiswa.store');
+    Route::get('/mahasiswa/{mahasiswa}/edit', [MahasiswaController::class, 'edit'])->name('mahasiswa.edit');
+    Route::put('/mahasiswa/{mahasiswa}', [MahasiswaController::class, 'update'])->name('mahasiswa.update');
+    Route::delete('/mahasiswa/{mahasiswa}', [MahasiswaController::class, 'destroy'])->name('mahasiswa.destroy');
+    Route::get('/mahasiswa/{mahasiswa}', [MahasiswaController::class, 'show'])->name('mahasiswa.show');
+});
